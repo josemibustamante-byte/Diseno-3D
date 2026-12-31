@@ -1,0 +1,1 @@
+{"name":"flash-design-studio","version":"0.3.0","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test --test-isolation=none"}}

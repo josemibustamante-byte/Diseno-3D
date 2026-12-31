@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseMesh,fileDiff} from './viewer.js';
+test('ASCII STL dimensions',()=>{const s='solid test\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 20 0\nendloop\nendfacet\nendsolid';const m=parseMesh(new TextEncoder().encode(s).buffer,'test.stl');assert.deepEqual(m.size,[10,20,0]);assert.equal(m.count,1);});
+test('binary STL dimensions',()=>{const b=new ArrayBuffer(134),v=new DataView(b);v.setUint32(80,1,true);[0,0,0,12,0,0,0,23,3].forEach((x,i)=>v.setFloat32(96+i*4,x,true));assert.deepEqual(parseMesh(b,'mesh.stl').size,[12,23,3]);});
+test('OBJ polygon and negative indices',()=>{const b=new TextEncoder().encode('v 0 0 0\nv 10 0 0\nv 10 10 0\nv 0 10 0\nf -4 -3 -2 -1').buffer;assert.equal(parseMesh(b,'mesh.obj').count,2);});
+test('file comparison checks SHA',()=>{const f=(name,hash)=>({name,hash});assert.deepEqual(fileDiff({files:[f('a','1'),f('b','2')]},{files:[f('a','3'),f('c','4')]}).map(f=>f.status),['Modificado','Quitado','Nuevo']);});
